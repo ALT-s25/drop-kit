@@ -9,16 +9,43 @@ section{margin-top:18px;border-top:1px solid #ddd;padding-top:16px}
 textarea,canvas{width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #ddd;margin:12px 0}
 textarea{padding:18px;font:15px/1.6 monospace;resize:vertical}
 label{display:block;margin:12px 0}#msg{color:#923714}canvas{max-height:400px;object-fit:contain}
+
+*{box-sizing:border-box}
+body{width:min(92%,1120px);margin:0 auto;background:#f1f5f9;color:#17283f;font-family:system-ui,"Microsoft YaHei"}
+header,footer,.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #d7dfe8}
+header b{font-size:23px;letter-spacing:-1px}
+header b:before{content:'D';background:#2457db;color:white;display:inline-block;padding:0 11px;border-radius:10px;margin-right:10px}
+small,footer{font-size:13px;color:#526681}
+h1{margin:32px 0 4px;font-size:34px}
+p{margin:0 0 20px;color:#526681}
+button,a,input{border-color:#cfdae7;border-radius:9px;font-size:14px;padding:10px 18px;font-weight:600}
+button:hover,.active,a,#run,#convert{background:#2457db;color:white;border-color:#2457db}
+nav button{margin-right:4px}
+section{background:white;border:1px solid #dae2ed;padding:24px;border-radius:16px;box-shadow:0 8px 24px #17325607}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+textarea{display:block;resize:vertical;border-color:#d4dfea;background:#f8fafd;color:#1f375e;padding:18px;font:15px/1.75 Consolas,monospace}
+#result{background:#142439;color:#bcebd9}
+label{font-size:14px;font-weight:600;margin:0}
+details{margin:20px 0;padding:15px 0;font-size:14px;color:#425876}
+summary{cursor:pointer;font-weight:bold}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:0}textarea{height:155px}section{padding:14px}button{padding:9px 11px}h1{font-size:27px;margin-top:18px}}
 </style>
-<h1>DropKit</h1><p>本地工具箱 · 内容留在浏览器中</p>
+<header><b>DropKit</b><small>本地处理　/　文件不上传</small></header>
+<h1 id="title">JSON 格式化</h1><p id="intro">把接口返回的长文本整理成分层结构。试着修改示例中的课程名，再点「格式化」。</p>
 <nav><button class="active">JSON</button> <button>Base64</button> <button>图片转 JPEG</button></nav>
-<section id="textPanel"><textarea id="source" rows="13" aria-label="文本内容">{"hello":"你好","items":[1,2,3]}</textarea>
-<button id="run">格式化</button> <button id="reverse">压缩</button> <button id="copy">复制</button></section>
+<section id="textPanel"><div class="grid"><label>输入内容<textarea id="source" rows="10" aria-label="文本内容">{"course":"数据结构","topics":["栈","队列","二叉树"],"progress":{"done":3,"total":8}}</textarea></label>
+<label>处理结果<textarea id="result" readonly rows="10"></textarea></label></div><div class="tools"><div>
+<button id="run">格式化</button> <button id="reverse">压缩</button> <button id="demo">载入示例</button></div><div><button id="use">结果转为输入</button> <button id="copy">复制结果</button></div></div></section>
 <section hidden id="photo"><input id="file" type="file" accept="image/jpeg,image/png,image/webp">
 <label>最大宽度 <input type="number" min="1" max="8192" value="1600" id="width"> px</label>
-<label>质量 <input id="quality" type="range" min="10" max="100" value="85"></label>
+<label>质量 <input id="quality" oninput="this.nextElementSibling.textContent=this.value+'%'" type="range" min="10" max="100" value="85"><output>85%</output></label>
 <button id="convert">转换图片</button> <a hidden id="save" download="dropkit.jpg">下载 JPEG</a>
 <canvas hidden id="canvas"></canvas></section><p role="status" id="msg"></p>
+<details><summary>如何选择工具？为什么转换会失败？</summary>
+<p>JSON 要求键名使用双引号，末尾不能有多余逗号。压缩只去掉排版空白。超过 JavaScript 安全整数范围的编号请用字符串保存。</p>
+<p>Base64 把文本转成适合传输的字符。点「编码」后选择「结果转为输入」，再点「解码」就能还原。它不能保护秘密。</p>
+<p>图片选 PNG、JPEG 或 WebP，宽度设为 1200，质量先试 85%。转换后查看尺寸并下载。透明区域会变白，输出可能比原图大。</p></details>
 <script>
 function transform(value,mode,reverse){
   if(mode===0) return JSON.stringify(JSON.parse(value),null,reverse?0:2)
@@ -32,11 +59,17 @@ function transform(value,mode,reverse){
 const $=id=>document.getElementById(id)
 let mode=0
 const values=[$('source').value,'你好，世界']
+const demos=[...values]
+const titles=['JSON 格式化','Base64 文本转换','图片转 JPEG']
+const hints=[$('intro').textContent,'输入中文或英文，点击编码。用「结果转为输入」可以接着解码。','选择一张图片，调整尺寸和质量，再转换并下载。']
 document.querySelectorAll('nav button').forEach((button,i)=>button.onclick=()=>{
   if(mode!==2) values[mode]=$('source').value
   document.querySelector('.active').classList.remove('active')
   button.classList.add('active')
   mode=i
+  $('title').textContent=titles[i]
+  $('intro').textContent=hints[i]
+  $('result').value=''
   $('msg').textContent=''
   $('photo').hidden=i!==2
   $('textPanel').hidden=i===2
@@ -46,15 +79,20 @@ document.querySelectorAll('nav button').forEach((button,i)=>button.onclick=()=>{
 })
 function apply(reverse){
   try{
-    $('source').value=transform($('source').value,mode,reverse)
+    $('result').value=transform($('source').value,mode,reverse)
     $('msg').textContent='处理完成'
-  }catch(e){$('msg').textContent='输入格式错误 '+e.message}
+  }catch(e){$('result').value='';$('msg').textContent='输入格式错误 '+e.message}
 }
+$('demo').onclick=()=>{$('source').value=demos[mode];apply(false)}
+$('use').onclick=()=>{if($('result').value) $('source').value=$('result').value}
+$('source').oninput=()=>{$('result').value='';$('msg').textContent=''}
+apply(false)
+$('msg').textContent=''
 $('run').onclick=()=>apply(false)
 $('reverse').onclick=()=>apply(true)
 $('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('source').value);$('msg').textContent='已复制'}
-  catch{$('source').select();$('msg').textContent='请手动复制选中文字'}
+  if(!$('result').value)return $('msg').textContent='请先处理输入内容';try{await navigator.clipboard.writeText($('result').value);$('msg').textContent='已复制'}
+  catch{$('result').select();$('msg').textContent='请手动复制选中文字'}
 }
 $('convert').onclick=async()=>{
   const save=$('save'), c=$('canvas'), width=Number($('width').value)
