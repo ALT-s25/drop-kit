@@ -1,5 +1,7 @@
 # DropKit
 
+[打开源码实验课](LESSON.md)
+
 离线浏览器工具箱。支持 JSON 格式化与压缩、UTF-8 文本转 Base64、图片缩放并导出 JPEG。
 
 **[直接打开网页版](https://alt-s25.github.io/drop-kit/)** · 下载解压后也可以双击 index.html。
