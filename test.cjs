@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict')
+const html=require('node:fs').readFileSync(__dirname+'/index.html','utf8')
+const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1])
+scripts.forEach(s=>new Function(s))
+const transform=new Function(scripts[0]+';return transform')()
+assert.equal(transform(' { "a": 1 }',0,true),'{"a":1}')
+assert.equal(transform(transform('你好',1,false),1,true),'你好')
+assert.throws(()=>transform('{',0,false))
